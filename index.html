@@ -1,14 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <base target="_top">
   <meta charset="utf-8">
-  <!DOCTYPE html>
-<html lang="th">
-<head>
-  <base target="_top">
-  <meta charset="utf-8">
-  <!-- แทรกตรงนี้ (ต่อจากบรรทัดที่ 5) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -277,9 +270,7 @@
       gap: 10px;
     }
 
-    /* =======================================================
-       Bottom Navigation Bar (Theme เดียวกันทั้งหน้ารายการและหน้าฟอร์ม)
-       ======================================================= */
+    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -330,7 +321,6 @@
       background: var(--primary-soft);
     }
 
-    /* ปุ่ม "เพิ่ม" ในหน้ารายการ */
     .nav-item.nav-add { color: var(--primary); }
     .add-icon-circle {
       width: 26px;
@@ -350,7 +340,6 @@
       stroke-width: 2.5;
     }
 
-    /* ปุ่มจัดการหน้าฟอร์ม ใช้ Theme เดียวกับหน้าแรก (พื้นอ่อน + ไอคอนเส้นคมชัด) */
     .nav-item.f-save  { color: var(--emerald); background: #ecfdf5; }
     .nav-item.f-img   { color: var(--primary); background: var(--primary-soft); }
     .nav-item.f-del   { color: var(--rose); background: #fff1f2; }
@@ -435,9 +424,7 @@
       cursor: zoom-in;
     }
 
-    /* =======================================================
-       Fullscreen Zoomable Preview Modal (แตะขยายดูรายละเอียดชัดๆ)
-       ======================================================= */
+    /* Fullscreen Zoomable Preview Modal */
     .zoom-overlay {
       display: none;
       position: fixed;
@@ -527,7 +514,6 @@
       <h2>บันทึกการลา (กุณฑล สีสาม)</h2>
     </div>
 
-    <!-- กล่องโควตา 3 ช่อง -->
     <div id="quotaBoxArea">
       <div class="quota-grid">
         <div class="quota-card sick">
@@ -690,7 +676,7 @@
   </div>
 </div>
 
-<!-- ======================== ส่วนพรีวิวแบบฟอร์ม (แตะเพื่อขยายดูเต็มจอ) ======================== -->
+<!-- ======================== ส่วนพรีวิวแบบฟอร์ม ======================== -->
 <div id="print-section" class="print-box">
   <div class="preview-hint">🔍 แตะที่แบบฟอร์มเพื่อขยายดูรายละเอียด</div>
   <div class="preview-scaler" id="scaler-leave" onclick="openZoomModal('a5-template-1')">
@@ -780,7 +766,6 @@
 
 <!-- ======================== Bottom Navigation Bar ======================== -->
 <nav class="bottom-nav">
-  <!-- โหมดที่ 1: แถบเมนูหลักตอนอยู่หน้ารายการ -->
   <div class="nav-mode-group" id="navModeList">
     <button class="nav-item active" id="nav-leave" onclick="switchAppTab('leave')">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -802,7 +787,6 @@
     </button>
   </div>
 
-  <!-- โหมดที่ 2: แถบปุ่มจัดการตอนอยู่หน้าเพิ่ม/แก้ไข (บันทึก | Saveรูป | ลบ | กลับ) -->
   <div class="nav-mode-group" id="navModeForm" style="display:none;">
     <button class="nav-item f-save" id="navFormSaveBtn" onclick="triggerFormSave()">
       <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
@@ -823,7 +807,7 @@
   </div>
 </nav>
 
-<!-- ======================== Fullscreen Zoom Modal (ดูฟอร์มขยายชัดๆ) ======================== -->
+<!-- ======================== Fullscreen Zoom Modal ======================== -->
 <div class="zoom-overlay" id="zoomOverlay">
   <div class="zoom-topbar">
     <span>เลื่อนซ้าย-ขวา-บน-ล่าง หรือจีบนิ้วขยายได้</span>
@@ -886,6 +870,11 @@
 </div>
 
 <script>
+  // =========================================================================
+  // นำ URL ของ Web App จาก Google Apps Script มาวางแทนที่ข้อความด้านล่างนี้
+  // =========================================================================
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxS6GrC7q8dJbkWqleTMy-dyIKKJ6ZY27uXCfOyCj_fRyBklRRxU3wK-pXyNfOpxwbi-w/exec';
+
   const thaiMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
   let activeTab = 'leave';
 
@@ -898,20 +887,42 @@
   let workRecords = [], workCurrentPage = 1, workTotalPages = 1;
   let poaRecords = [], poaCurrentPage = 1, poaTotalPages = 1;
 
+  // ==================== ฟังก์ชันเชื่อมต่อ API (แทน google.script.run) ====================
+  async function apiGet(action, params = {}) {
+    const url = new URL(GAS_API_URL);
+    url.searchParams.append('action', action);
+    Object.keys(params).forEach(k => url.searchParams.append(k, params[k]));
+    const res = await fetch(url.toString(), { method: 'GET' });
+    if (!res.ok) throw new Error('Network error: ' + res.status);
+    return await res.json();
+  }
+
+  async function apiPost(action, data) {
+    const res = await fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, data: data })
+    });
+    if (!res.ok) throw new Error('Network error: ' + res.status);
+    const json = await res.json();
+    if (json.status === 'error') throw new Error(json.message);
+    return json.result;
+  }
+
   window.onload = function() {
     document.getElementById('startDate').addEventListener('change', calculateDays);
     document.getElementById('endDate').addEventListener('change', calculateDays);
     window.addEventListener('resize', scaleAllPreviews);
     
-    google.script.run
-      .withSuccessHandler(function(imgs) {
+    apiGet('getBackgroundImages')
+      .then(imgs => {
         if (imgs) {
           if (imgs.leave) document.getElementById('formBgImg').src = imgs.leave;
           if (imgs.workCert) document.getElementById('bgWorkCert').src = imgs.workCert;
           if (imgs.poa) document.getElementById('bgPoa').src = imgs.poa;
         }
       })
-      .getBackgroundImages();
+      .catch(err => console.error('โหลดรูปพื้นหลังไม่สำเร็จ:', err));
 
     loadData();
   };
@@ -919,7 +930,6 @@
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-  // ==================== ขยายดูแบบฟอร์มเต็มจอ เลื่อนซ้ายขวาบนล่างได้ ====================
   function openZoomModal(templateId) {
     const srcEl = document.getElementById(templateId);
     if (!srcEl) return;
@@ -941,7 +951,6 @@
     document.getElementById('zoomContentHolder').innerHTML = '';
   }
 
-  // ==================== Bottom Navigation Control ====================
   function setBottomNavMode(mode, hasRecordId) {
     if (mode === 'form') {
       document.getElementById('navModeList').style.display = 'none';
@@ -1101,18 +1110,17 @@
   // ==================== 1. ระบบใบลา & บันทึกมาสาย ====================
   function loadData() {
     document.getElementById('leave-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
-    google.script.run
-      .withSuccessHandler(function(res) {
+    apiGet('getLeaveAndLateData')
+      .then(res => {
         rawLeaveRecords = res.records || [];
         rawLateRecords = res.lateRecords || [];
         populateCycleDropdown();
         updateQuotaAndLateSummary();
         applyFilterAndRender();
       })
-      .withFailureHandler(function(error) {
+      .catch(error => {
         document.getElementById('leave-card-list').innerHTML = `<div style="text-align:center; padding:20px; color:red;">เกิดข้อผิดพลาด: ${error.message}</div>`;
-      })
-      .getLeaveAndLateData();
+      });
   }
 
   function populateCycleDropdown() {
@@ -1280,19 +1288,18 @@
     const btn = document.getElementById('btnSaveLate');
     btn.innerText = 'กำลังบันทึก...'; btn.disabled = true;
 
-    google.script.run
-      .withSuccessHandler(function() {
+    apiPost('saveLateRecord', {
+      lateDate: dVal,
+      note: document.getElementById('lateNoteInput').value.trim()
+    })
+      .then(() => {
         btn.innerText = '💾 บันทึกมาสาย'; btn.disabled = false;
         closeModal('modalLateAdd');
         loadData();
       })
-      .withFailureHandler(function(err) {
+      .catch(err => {
         alert('บันทึกไม่สำเร็จ: ' + err.message);
         btn.innerText = '💾 บันทึกมาสาย'; btn.disabled = false;
-      })
-      .saveLateRecord({
-        lateDate: dVal,
-        note: document.getElementById('lateNoteInput').value.trim()
       });
   }
 
@@ -1328,12 +1335,12 @@
 
   function removeLateItem(id) {
     if (!confirm('ต้องการลบประวัติมาสายรายการนี้ใช่หรือไม่?')) return;
-    google.script.run
-      .withSuccessHandler(function() {
+    apiPost('deleteLateRecord', id)
+      .then(() => {
         closeModal('modalLateHistory');
         loadData();
       })
-      .deleteLateRecord(id);
+      .catch(err => alert('ลบไม่สำเร็จ: ' + err.message));
   }
 
   // ==================== ฟอร์มใบลา ====================
@@ -1420,19 +1427,18 @@
       endDate: document.getElementById('endDate').value, 
       totalDays: document.getElementById('totalDays').value 
     };
-    google.script.run
-      .withSuccessHandler(function() {
+    apiPost('saveLeaveRecord', data)
+      .then(() => {
         alert("บันทึกข้อมูลเรียบร้อย");
         btn.querySelector('span').innerText = "บันทึก";
         btn.disabled = false;
         previewForm(true);
       })
-      .withFailureHandler(function(error) {
+      .catch(error => {
         alert("บันทึกไม่สำเร็จ: " + error.message);
         btn.querySelector('span').innerText = "บันทึก";
         btn.disabled = false;
-      })
-      .saveLeaveRecord(data);
+      });
   }
 
   function deleteRecord() {
@@ -1441,10 +1447,9 @@
     if (confirm("คุณต้องการลบบันทึกรายการนี้ใช่หรือไม่?")) {
       const btn = document.getElementById('navFormDeleteBtn');
       btn.disabled = true;
-      google.script.run
-        .withSuccessHandler(function() { alert("ลบข้อมูลเรียบร้อย"); btn.disabled = false; showView('list'); })
-        .withFailureHandler(function(error) { alert("ลบไม่สำเร็จ: " + error.message); btn.disabled = false; })
-        .deleteLeaveRecord(id);
+      apiPost('deleteLeaveRecord', id)
+        .then(() => { alert("ลบข้อมูลเรียบร้อย"); btn.disabled = false; showView('list'); })
+        .catch(error => { alert("ลบไม่สำเร็จ: " + error.message); btn.disabled = false; });
     }
   }
 
@@ -1487,14 +1492,18 @@
     if (shouldScroll) document.getElementById('print-section').scrollIntoView({ behavior: 'smooth' });
   }
 
-  // ==================== 2. ฟังก์ชันใบรับรองการทำงาน (Card View) ====================
+  // ==================== 2. ฟังก์ชันใบรับรองการทำงาน ====================
   function loadWorkCertData() {
     document.getElementById('work-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
-    google.script.run.withSuccessHandler(function(res) {
-      workRecords = res.records || [];
-      workTotalPages = res.totalPages || 1;
-      renderWorkCards();
-    }).getWorkCertRecords(workCurrentPage);
+    apiGet('getWorkCertRecords', { page: workCurrentPage })
+      .then(res => {
+        workRecords = res.records || [];
+        workTotalPages = res.totalPages || 1;
+        renderWorkCards();
+      })
+      .catch(err => {
+        document.getElementById('work-card-list').innerHTML = `<div style="text-align:center; padding:20px; color:red;">เกิดข้อผิดพลาด: ${err.message}</div>`;
+      });
   }
 
   function renderWorkCards() {
@@ -1596,19 +1605,25 @@
       reasonDetail: document.getElementById('workReasonDetail').value,
       province: document.getElementById('workProvince').value
     };
-    google.script.run.withSuccessHandler(function() {
-      alert("บันทึกสำเร็จ");
-      btn.querySelector('span').innerText = "บันทึก";
-      btn.disabled = false;
-      previewWorkCert(true);
-    }).saveWorkCertRecord(data);
+    apiPost('saveWorkCertRecord', data)
+      .then(() => {
+        alert("บันทึกสำเร็จ");
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+        previewWorkCert(true);
+      })
+      .catch(err => {
+        alert("บันทึกไม่สำเร็จ: " + err.message);
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+      });
   }
   function deleteWorkCert() {
     const id = document.getElementById('workRecordId').value;
     if(id && confirm("ยืนยันการลบรายการนี้?")) {
-      google.script.run.withSuccessHandler(function() {
-        alert("ลบเรียบร้อย"); showWorkView('list');
-      }).deleteWorkCertRecord(id);
+      apiPost('deleteWorkCertRecord', id)
+        .then(() => { alert("ลบเรียบร้อย"); showWorkView('list'); })
+        .catch(err => alert("ลบไม่สำเร็จ: " + err.message));
     }
   }
   function previewWorkCert(shouldScroll = true) {
@@ -1635,14 +1650,18 @@
     if (shouldScroll) document.getElementById('print-work').scrollIntoView({ behavior: 'smooth' });
   }
 
-  // ==================== 3. ฟังก์ชันหนังสือมอบอำนาจ (Card View) ====================
+  // ==================== 3. ฟังก์ชันหนังสือมอบอำนาจ ====================
   function loadPoaData() {
     document.getElementById('poa-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
-    google.script.run.withSuccessHandler(function(res) {
-      poaRecords = res.records || [];
-      poaTotalPages = res.totalPages || 1;
-      renderPoaCards();
-    }).getPoaRecords(poaCurrentPage);
+    apiGet('getPoaRecords', { page: poaCurrentPage })
+      .then(res => {
+        poaRecords = res.records || [];
+        poaTotalPages = res.totalPages || 1;
+        renderPoaCards();
+      })
+      .catch(err => {
+        document.getElementById('poa-card-list').innerHTML = `<div style="text-align:center; padding:20px; color:red;">เกิดข้อผิดพลาด: ${err.message}</div>`;
+      });
   }
 
   function renderPoaCards() {
@@ -1723,19 +1742,25 @@
       age: document.getElementById('poaAge').value,
       monthName: document.getElementById('poaMonth').value
     };
-    google.script.run.withSuccessHandler(function() {
-      alert("บันทึกสำเร็จ");
-      btn.querySelector('span').innerText = "บันทึก";
-      btn.disabled = false;
-      previewPoa(true);
-    }).savePoaRecord(data);
+    apiPost('savePoaRecord', data)
+      .then(() => {
+        alert("บันทึกสำเร็จ");
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+        previewPoa(true);
+      })
+      .catch(err => {
+        alert("บันทึกไม่สำเร็จ: " + err.message);
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+      });
   }
   function deletePoa() {
     const id = document.getElementById('poaRecordId').value;
     if(id && confirm("ยืนยันการลบรายการนี้?")) {
-      google.script.run.withSuccessHandler(function() {
-        alert("ลบเรียบร้อย"); showPoaView('list');
-      }).deletePoaRecord(id);
+      apiPost('deletePoaRecord', id)
+        .then(() => { alert("ลบเรียบร้อย"); showPoaView('list'); })
+        .catch(err => alert("ลบไม่สำเร็จ: " + err.message));
     }
   }
   function previewPoa(shouldScroll = true) {
