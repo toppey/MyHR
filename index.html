@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <!-- แทรกตรงนี้ (ต่อจากบรรทัดที่ 5) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>ระบบเอกสารปฏิบัติงาน (กุณฑล สีสาม)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --bg: #eef2f6;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* ล็อกหน้าจอหลักให้เลื่อนขึ้น-ลงได้อย่างเดียว ห้ามขยับซ้าย-ขวา */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Sarabun', Tahoma, sans-serif;
+      background-color: var(--bg);
+      padding: 12px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      color: var(--slate-900);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: auto;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    /* หัวข้อหลัก */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--slate-200);
+      gap: 10px;
+    }
+    .header-bar h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* กล่องโควตา 3 ช่อง ย่อกระชับ */
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .quota-card {
+      padding: 9px 6px;
+      border-radius: 14px;
+      text-align: center;
+      line-height: 1.15;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .quota-card.sick {
+      background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%);
+      color: #064e3b;
+    }
+    .quota-card.personal {
+      background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%);
+      color: #1e3a8a;
+    }
+    .quota-card.late {
+      background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+      color: #78350f;
+      cursor: pointer;
+    }
+    .quota-card.late.warn {
+      background: linear-gradient(135deg, #fdba74 0%, #fb923c 100%);
+      color: #431407;
+    }
+    .quota-card.late.danger {
+      background: linear-gradient(135deg, #fda4af 0%, #fb7185 100%);
+      color: #4c0519;
+    }
+
+    .quota-line1 { font-size: 14.5px; font-weight: 800; }
+    .quota-line2 { font-size: 13px; font-weight: 600; opacity: 0.85; }
+    .quota-num   { font-size: 24px; font-weight: 800; margin-top: 2px; }
+
+    /* แถบตัวกรองและเรียงลำดับ */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--primary-soft);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid #dbeafe;
+    }
+    .filter-bar select {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 15.5px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* ปุ่มทั่วไป */
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-success { background-color: var(--emerald); }
+    button.btn-secondary { background-color: var(--slate-500); }
+    button.btn-danger { background-color: var(--rose); }
+    button.btn-outline-preview {
+      width: 100%;
+      background-color: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1.5px solid #93c5fd;
+      padding: 11px;
+      font-size: 16px;
+      margin-top: 6px;
+    }
+
+    /* การ์ดรายการมาตรฐานเดียวกันทั้ง 3 แท็บ */
+    .doc-list { display: flex; flex-direction: column; gap: 11px; }
+    .doc-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .doc-card:active { transform: scale(0.99); }
+
+    .dc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 13px;
+      background-color: #6488ea;
+      color: #ffffff;
+    }
+    .doc-card.type-sick .dc-header { background-color: #e06c75; }
+    .doc-card.type-personal .dc-header { background-color: #e59a54; }
+    .doc-card.type-work .dc-header { background-color: #10b981; }
+    .doc-card.type-poa .dc-header { background-color: #6366f1; }
+
+    .dc-title-left { font-size: 16px; font-weight: 700; }
+    .dc-pill {
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 1px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .dc-body { padding: 10px 14px 12px; }
+    .dc-reason {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-900);
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .dc-reason:last-child { margin-bottom: 0; }
+    .dc-sub-label { color: var(--slate-500); font-weight: 600; }
+    .dc-date-row { font-size: 15.5px; font-weight: 700; color: var(--primary-dark); }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .pagination span { font-size: 15px; font-weight: 700; color: var(--slate-700); }
+
+    /* ฟอร์มกรอกข้อมูล */
+    .form-group { margin-bottom: 14px; min-width: 0; }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 16px;
+      color: var(--slate-700);
+    }
+    input, select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 10px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background-color: #fff;
+      color: var(--slate-900);
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .date-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 64px;
+      gap: 6px;
+      align-items: end;
+    }
+    .date-row-3 label { font-size: 14.5px; white-space: nowrap; }
+    .date-row-3 input {
+      padding: 10px 4px;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* =======================================================
+       Bottom Navigation Bar (Theme เดียวกันทั้งหน้ารายการและหน้าฟอร์ม)
+       ======================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--slate-200);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      z-index: 999;
+    }
+    .nav-mode-group {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .nav-item {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--slate-500);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 3px;
+      border-radius: 12px;
+    }
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* ปุ่ม "เพิ่ม" ในหน้ารายการ */
+    .nav-item.nav-add { color: var(--primary); }
+    .add-icon-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+    .add-icon-circle svg {
+      width: 16px;
+      height: 16px;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+    }
+
+    /* ปุ่มจัดการหน้าฟอร์ม ใช้ Theme เดียวกับหน้าแรก (พื้นอ่อน + ไอคอนเส้นคมชัด) */
+    .nav-item.f-save  { color: var(--emerald); background: #ecfdf5; }
+    .nav-item.f-img   { color: var(--primary); background: var(--primary-soft); }
+    .nav-item.f-del   { color: var(--rose); background: #fff1f2; }
+    .nav-item.f-back  { color: var(--slate-700); background: #f1f5f9; }
+
+    /* Modal / Popup */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.2s ease-out;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .modal-header h3 { margin: 0; font-size: 18px; color: var(--slate-900); }
+    .btn-close-modal { background: var(--slate-200); color: var(--slate-700); padding: 5px 12px; border-radius: 20px; font-size: 14px; }
+
+    .quick-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px 10px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1.5px solid var(--slate-200);
+      background: #f8fafc;
+      color: var(--slate-900);
+    }
+    .quick-btn span.q-ico { font-size: 28px; }
+    .quick-btn.primary-q { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary-dark); }
+    .quick-btn.late-q { background: var(--amber-soft); border-color: #fcd34d; color: #78350f; }
+
+    .late-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fffbeb;
+    }
+
+    /* Preview Wrapper & Auto Scale */
+    .print-box { display: none; margin-top: 16px; text-align: center; }
+    .preview-hint { font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .preview-scaler {
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      border: 1.5px solid #cbd5e1;
+      cursor: zoom-in;
+    }
+
+    /* =======================================================
+       Fullscreen Zoomable Preview Modal (แตะขยายดูรายละเอียดชัดๆ)
+       ======================================================= */
+    .zoom-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 2000;
+      flex-direction: column;
+    }
+    .zoom-overlay.open { display: flex; }
+    .zoom-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: #0f172a;
+      color: #ffffff;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .zoom-topbar span { font-size: 14px; font-weight: 600; color: #cbd5e1; }
+    .btn-close-zoom {
+      background: #ef4444;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .zoom-scroll-area {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .zoom-content-holder {
+      margin: auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    
+    .a5-wrapper { position: relative; width: 794px; height: 560px; background-color: #ffffff; color: #000000; font-size: 14.5px; font-weight: bold; overflow: hidden; margin: 0 auto; transform-origin: top left; text-align: left; }
+    .bg-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .pos-abs { position: absolute; z-index: 2; line-height: 1.4; white-space: nowrap; }
+    
+    .chk-staff2 { top: 93px; left: 524px; font-size: 16px; } 
+    .txt-date-d { top: 135px; left: 475px; min-width: 25px; text-align: center; } 
+    .txt-date-m { top: 135px; left: 570px; } 
+    .txt-date-y { top: 135px; left: 695px; } 
+    .txt-name    { top: 159px; left: 88px; } 
+    .txt-surname { top: 159px; left: 442px; } 
+    .txt-pos { top: 186px; left: 99px; } 
+    .txt-div { top: 186px; left: 476px; } 
+    .txt-dept   { top: 210px; left: 94px; } 
+    .txt-bureau { top: 210px; left: 392px; } 
+    .txt-start { top: 234px; left: 260px; } 
+    .txt-end   { top: 234px; left: 438px; } 
+    .txt-total { top: 234px; left: 692px; min-width: 20px; text-align: center; } 
+    .chk-sick { top: 260px; left: 156px; font-size: 15px; } 
+    .txt-sick-reason { top: 261px; left: 302px; } 
+    .chk-personal { top: 285px; left: 156px; font-size: 15px; } 
+    .txt-personal-reason { top: 286px; left: 302px; } 
+    .chk-other { top: 310px; left: 156px; font-size: 15px; } 
+    .txt-other-reason { top: 311px; left: 245px; } 
+    .txt-sign-name  { top: 436px; left: 96px; } 
+    .txt-sign-date  { top: 461px; left: 108px; font-size: 13.5px; } 
+    .txt-sign-phone { top: 480px; left: 125px; } 
+
+    .a5-work-wrapper { position: relative; width: 794px; height: 560px; background-color: #ffffff; color: #000; font-size: 14.5px; font-weight: bold; overflow: hidden; margin: 0 auto; transform-origin: top left; text-align: left; }
+    .a5-poa-wrapper { position: relative; width: 794px; height: 548px; background-color: #ffffff; color: #000; font-size: 13.5px; font-weight: bold; overflow: hidden; margin: 0 auto; transform-origin: top left; text-align: left; }
+    .a5-poa-wrapper .pos-abs { transform: translateY(-15px); }
+
+    @media screen and (max-width: 768px) {
+      body { padding: 10px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .container { padding: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="main-app">
+
+  <!-- ======================== 1. TAB บันทึกการลา ======================== -->
+  <div id="tab-leave">
+    <div class="header-bar">
+      <h2>บันทึกการลา (กุณฑล สีสาม)</h2>
+    </div>
+
+    <!-- กล่องโควตา 3 ช่อง -->
+    <div id="quotaBoxArea">
+      <div class="quota-grid">
+        <div class="quota-card sick">
+          <div class="quota-line1">ลาป่วย</div>
+          <div class="quota-line2">เหลือ</div>
+          <div class="quota-num" id="valSickRemain">-วัน</div>
+        </div>
+        <div class="quota-card personal">
+          <div class="quota-line1">ลากิจ</div>
+          <div class="quota-line2">เหลือ</div>
+          <div class="quota-num" id="valPersonalRemain">-วัน</div>
+        </div>
+        <div class="quota-card late" id="cardLateBox" onclick="openLateHistoryModal()">
+          <div class="quota-line1">มาสาย</div>
+          <div class="quota-line2">รอบนี้</div>
+          <div class="quota-num" id="valLateCount">0/2</div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="view-list">
+      <div class="filter-bar">
+        <select id="mainFilterDropdown" onchange="onMainFilterChange()">
+          <option value="latest">วันบันทึกล่าสุด</option>
+          <option value="cycle">ช่วงเดือน</option>
+          <option value="type">ประเภทการลา</option>
+          <option value="days">จำนวนวันลา</option>
+        </select>
+
+        <select id="subCycleDropdown" style="display:none;" onchange="applyFilterAndRender()"></select>
+
+        <select id="subTypeDropdown" style="display:none;" onchange="applyFilterAndRender()">
+          <option value="ALL">ทั้งหมด</option>
+          <option value="ลาป่วย">ลาป่วย</option>
+          <option value="ลากิจ">ลากิจ</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+
+      <div id="leave-card-list" class="doc-list">
+        <div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>
+      </div>
+
+      <div class="pagination">
+        <button onclick="changePage(-1)" id="btnPrev" disabled>‹ ก่อนหน้า</button> 
+        <span id="pageInfo">หน้า 1 / 1</span> 
+        <button onclick="changePage(1)" id="btnNext" disabled>ถัดไป ›</button>
+      </div>
+    </div>
+    
+    <div id="view-form" style="display:none;">
+      <input type="hidden" id="recordId">
+      <div class="form-group" style="background-color: var(--primary-soft); padding: 12px; border-radius: 10px; border: 1px solid #dbeafe;">
+        <label style="color: var(--primary-dark);">วันที่เขียนใบลา (แสดงมุมขวาบนและส่วนลงชื่อ)</label>
+        <input type="date" id="formDate" required>
+      </div>
+      <div class="form-group">
+        <label>ประเภทการลา</label>
+        <select id="leaveType">
+          <option value="ลาป่วย">ลาป่วย</option>
+          <option value="ลากิจ">ลากิจ</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>เหตุผลการลา</label>
+        <input type="text" id="reason" placeholder="เช่น ท้องเสีย, ธุระส่วนตัว" required>
+      </div>
+      <div class="date-row-3 form-group">
+        <div>
+          <label>ตั้งแต่วันที่</label>
+          <input type="date" id="startDate" required>
+        </div>
+        <div>
+          <label>ถึงวันที่</label>
+          <input type="date" id="endDate" required>
+        </div>
+        <div>
+          <label>รวม(วัน)</label>
+          <input type="number" id="totalDays" min="0.5" step="0.5" inputmode="decimal" required>
+        </div>
+      </div>
+
+      <button type="button" class="btn-outline-preview" onclick="previewForm()">👁️ อัปเดตตัวอย่างแบบฟอร์ม</button>
+    </div>
+  </div>
+
+  <!-- ======================== 2. TAB ใบรับรองการทำงาน ======================== -->
+  <div id="tab-workCert" style="display:none;">
+    <div class="header-bar">
+      <h2>ใบรับรองการทำงาน ศน10-1-64</h2>
+    </div>
+
+    <div id="view-work-list">
+      <div id="work-card-list" class="doc-list">
+        <div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>
+      </div>
+      <div class="pagination">
+        <button onclick="changeWorkPage(-1)" id="btnWorkPrev" disabled>‹ ก่อนหน้า</button>
+        <span id="workPageInfo">หน้า 1 / 1</span>
+        <button onclick="changeWorkPage(1)" id="btnWorkNext" disabled>ถัดไป ›</button>
+      </div>
+    </div>
+
+    <div id="view-work-form" style="display:none;">
+      <input type="hidden" id="workRecordId">
+      <div class="row-2">
+        <div class="form-group"><label>เข้าทำงานจริง วันที่</label><input type="date" id="workDate" required></div>
+        <div class="form-group"><label>ประจำเดือน</label><input type="text" id="workMonth" placeholder="เช่น มีนาคม" required></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>เวลาเริ่มงาน</label><input type="time" id="workStartTime" required></div>
+        <div class="form-group"><label>ถึงเวลาเลิกงาน</label><input type="time" id="workEndTime" required></div>
+      </div>
+      <div class="form-group">
+        <label>ไม่ได้สแกนบัตรเนื่องจาก</label>
+        <select id="workReasonType" onchange="toggleWorkFields()">
+          <option value="1">๑. ปฏิบัติงานนอกสถานที่</option>
+          <option value="2">๒. ติดภารกิจในหน่วยงานต่อเนื่อง</option>
+          <option value="3">๓. อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group"><label>ระบุรายละเอียดเหตุผล</label><input type="text" id="workReasonDetail" required></div>
+      <div class="form-group" id="grpWorkProvince"><label>จังหวัด (กรณีปฏิบัติงานนอกสถานที่)</label><input type="text" id="workProvince" placeholder="เช่น ปทุมธานี"></div>
+      
+      <button type="button" class="btn-outline-preview" onclick="previewWorkCert()">👁️ อัปเดตตัวอย่างแบบฟอร์ม</button>
+    </div>
+  </div>
+
+  <!-- ======================== 3. TAB หนังสือมอบอำนาจ ======================== -->
+  <div id="tab-poa" style="display:none;">
+    <div class="header-bar">
+      <h2>หนังสือมอบอำนาจ (กุณฑล สีสาม)</h2>
+    </div>
+
+    <div id="view-poa-list">
+      <div id="poa-card-list" class="doc-list">
+        <div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>
+      </div>
+      <div class="pagination">
+        <button onclick="changePoaPage(-1)" id="btnPoaPrev" disabled>‹ ก่อนหน้า</button>
+        <span id="poaPageInfo">หน้า 1 / 1</span>
+        <button onclick="changePoaPage(1)" id="btnPoaNext" disabled>ถัดไป ›</button>
+      </div>
+    </div>
+
+    <div id="view-poa-form" style="display:none;">
+      <input type="hidden" id="poaRecordId">
+      <div class="row-2">
+        <div class="form-group"><label>วันที่เขียนเอกสาร</label><input type="date" id="poaDocDate" onchange="autoCalculatePoa()" required></div>
+        <div class="form-group"><label>อายุ (อัตโนมัติ)</label><input type="number" id="poaAge" readonly style="background:#f1f5f9;"></div>
+      </div>
+      <div class="form-group">
+        <label>รับปัจจัยเกื้อหนุนเดือน</label>
+        <input type="text" id="poaMonth" required>
+      </div>
+
+      <button type="button" class="btn-outline-preview" onclick="previewPoa()">👁️ อัปเดตตัวอย่างแบบฟอร์ม</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ส่วนพรีวิวแบบฟอร์ม (แตะเพื่อขยายดูเต็มจอ) ======================== -->
+<div id="print-section" class="print-box">
+  <div class="preview-hint">🔍 แตะที่แบบฟอร์มเพื่อขยายดูรายละเอียด</div>
+  <div class="preview-scaler" id="scaler-leave" onclick="openZoomModal('a5-template-1')">
+    <div class="a5-wrapper" id="a5-template-1">
+      <img id="formBgImg" src="" class="bg-img" alt="แบบฟอร์มใบลา">
+      <span class="pos-abs chk-staff2">✔</span>
+      <span class="pos-abs txt-date-d" id="p1-dd"></span>
+      <span class="pos-abs txt-date-m" id="p1-mm"></span>
+      <span class="pos-abs txt-date-y" id="p1-yy"></span>
+      <span class="pos-abs txt-name">กุณฑล</span>
+      <span class="pos-abs txt-surname">สีสาม</span>
+      <span class="pos-abs txt-pos">หัวหน้าแผนกสตูดิโอ</span>
+      <span class="pos-abs txt-div">ผลิตรายการ</span>
+      <span class="pos-abs txt-dept">บริหารงานสถานีฯ</span>
+      <span class="pos-abs txt-bureau">สื่อDMC</span>
+      <span class="pos-abs txt-start" id="p1-start"></span>
+      <span class="pos-abs txt-end" id="p1-end"></span>
+      <span class="pos-abs txt-total" id="p1-total"></span>
+      <span class="pos-abs chk-sick" id="p1-chk-sick"></span>
+      <span class="pos-abs txt-sick-reason" id="p1-txt-sick"></span>
+      <span class="pos-abs chk-personal" id="p1-chk-personal"></span>
+      <span class="pos-abs txt-personal-reason" id="p1-txt-personal"></span>
+      <span class="pos-abs chk-other" id="p1-chk-other"></span>
+      <span class="pos-abs txt-other-reason" id="p1-txt-other"></span>
+      <span class="pos-abs txt-sign-name">กุณฑล สีสาม</span>
+      <span class="pos-abs txt-sign-date" id="p1-sign-date"></span>
+      <span class="pos-abs txt-sign-phone">096-364-9655</span>
+    </div>
+  </div>
+</div>
+
+<div id="print-work" class="print-box">
+  <div class="preview-hint">🔍 แตะที่แบบฟอร์มเพื่อขยายดูรายละเอียด</div>
+  <div class="preview-scaler" id="scaler-work" onclick="openZoomModal('a5-template-work')">
+    <div class="a5-work-wrapper" id="a5-template-work">
+      <img id="bgWorkCert" src="" class="bg-img" alt="ใบรับรองการทำงาน">
+      <span class="pos-abs" style="top:67px; left:620px; font-size:16px;">✔</span>
+      <span class="pos-abs" style="top:138px; left:70px;">กุณฑล</span>
+      <span class="pos-abs" style="top:138px; left:425px;">สีสาม</span>
+      <span class="pos-abs" style="top:163px; left:165px;">ศูนย์ผลิตรายการ</span>
+      <span class="pos-abs" style="top:163px; left:400px;">บริหารงานสถานีฯ</span>
+      <span class="pos-abs" style="top:163px; left:590px;">สื่อDMC</span>
+      <span class="pos-abs" style="top:187px; left:185px;" id="pw-workdate"></span>
+      <span class="pos-abs" style="top:187px; left:588px; z-index:3;" id="pw-month"></span>
+      <span class="pos-abs" style="top:213px; left:65px; width:70px; display:inline-block; text-align:right;" id="pw-starttime"></span>
+      <span class="pos-abs" style="top:213px; left:225px; width:70px; display:inline-block; text-align:right;" id="pw-endtime"></span>
+      <span class="pos-abs" style="top:260px; left:42px; font-size:14px;" id="pw-chk-1"></span>
+      <span class="pos-abs" style="top:260px; left:260px; max-width:270px; overflow:hidden;" id="pw-txt-1"></span>
+      <span class="pos-abs" style="top:260px; left:600px;" id="pw-prov-1"></span>
+      <span class="pos-abs" style="top:285px; left:42px; font-size:14px;" id="pw-chk-2"></span>
+      <span class="pos-abs" style="top:285px; left:300px; max-width:440px; overflow:hidden;" id="pw-txt-2"></span>
+      <span class="pos-abs" style="top:310px; left:42px; font-size:14px;" id="pw-chk-3"></span>
+      <span class="pos-abs" style="top:308px; left:230px; max-width:510px; overflow:hidden;" id="pw-txt-3"></span>
+    </div>
+  </div>
+</div>
+
+<div id="print-poa" class="print-box">
+  <div class="preview-hint">🔍 แตะที่แบบฟอร์มเพื่อขยายดูรายละเอียด</div>
+  <div class="preview-scaler" id="scaler-poa" onclick="openZoomModal('a5-template-poa')">
+    <div class="a5-poa-wrapper" id="a5-template-poa">
+      <img id="bgPoa" src="" class="bg-img" alt="หนังสือมอบอำนาจ">
+      <span class="pos-abs" style="top:91px; left:550px;">วัดพระธรรมกาย</span>
+      <span class="pos-abs" style="top:115px; left:490px; min-width:25px; text-align:center;" id="poa-dd"></span>
+      <span class="pos-abs" style="top:115px; left:570px;" id="poa-mm"></span>
+      <span class="pos-abs" style="top:115px; left:691px;" id="poa-yy"></span>
+      <span class="pos-abs" style="top:151px; left:282px;">กุณฑล</span>
+      <span class="pos-abs" style="top:151px; left:514px;">สีสาม</span>
+      <span class="pos-abs" style="top:151px; left:717px;" id="poa-age"></span>
+      <span class="pos-abs" style="top:177px; left:111px;">46/19</span>
+      <span class="pos-abs" style="top:177px; left:236px;">เดอะคอนเนค</span>
+      <span class="pos-abs" style="top:177px; left:407px;">4</span>
+      <span class="pos-abs" style="top:177px; left:470px;">บงกช 14</span>
+      <span class="pos-abs" style="top:177px; left:637px;">เลียบคลองสอง</span>
+      <span class="pos-abs" style="top:200px; left:105px;">คลองสอง</span>
+      <span class="pos-abs" style="top:200px; left:367px;">คลองหลวง</span>
+      <span class="pos-abs" style="top:200px; left:620px;">ปทุมธานี</span>
+      <span class="pos-abs" style="top:241px; left:230px;">ทิพวรรณ</span>
+      <span class="pos-abs" style="top:241px; left:484px;">คำพรหมกุล</span>
+      <span class="pos-abs" style="top:315px; left:165px;" id="poa-purpose"></span>
+      <span class="pos-abs" style="top:470px; left:73px;">( กุณฑล สีสาม )</span>
+      <span class="pos-abs" style="top:494px; left:80px; font-size:12.5px;" id="poa-signdate"></span>
+      <span class="pos-abs" style="top:519px; left:102px; font-size:12.5px;">096-364-9655</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== Bottom Navigation Bar ======================== -->
+<nav class="bottom-nav">
+  <!-- โหมดที่ 1: แถบเมนูหลักตอนอยู่หน้ารายการ -->
+  <div class="nav-mode-group" id="navModeList">
+    <button class="nav-item active" id="nav-leave" onclick="switchAppTab('leave')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>บันทึกการลา</span>
+    </button>
+    <button class="nav-item" id="nav-workCert" onclick="switchAppTab('workCert')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="9 15 11 17 15 13"></polyline></svg>
+      <span>รับรองงาน</span>
+    </button>
+    <button class="nav-item" id="nav-poa" onclick="switchAppTab('poa')">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      <span>มอบอำนาจ</span>
+    </button>
+    <button class="nav-item nav-add" onclick="handleAddButton()">
+      <div class="add-icon-circle">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </div>
+      <span>เพิ่ม</span>
+    </button>
+  </div>
+
+  <!-- โหมดที่ 2: แถบปุ่มจัดการตอนอยู่หน้าเพิ่ม/แก้ไข (บันทึก | Saveรูป | ลบ | กลับ) -->
+  <div class="nav-mode-group" id="navModeForm" style="display:none;">
+    <button class="nav-item f-save" id="navFormSaveBtn" onclick="triggerFormSave()">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      <span>บันทึก</span>
+    </button>
+    <button class="nav-item f-img" onclick="triggerFormImage()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      <span>Saveรูป</span>
+    </button>
+    <button class="nav-item f-del" id="navFormDeleteBtn" onclick="triggerFormDelete()">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      <span>ลบ</span>
+    </button>
+    <button class="nav-item f-back" onclick="triggerFormBack()">
+      <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+      <span>กลับ</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ======================== Fullscreen Zoom Modal (ดูฟอร์มขยายชัดๆ) ======================== -->
+<div class="zoom-overlay" id="zoomOverlay">
+  <div class="zoom-topbar">
+    <span>เลื่อนซ้าย-ขวา-บน-ล่าง หรือจีบนิ้วขยายได้</span>
+    <button class="btn-close-zoom" onclick="closeZoomModal()">✕ ปิด</button>
+  </div>
+  <div class="zoom-scroll-area" id="zoomScrollArea">
+    <div class="zoom-content-holder" id="zoomContentHolder"></div>
+  </div>
+</div>
+
+<!-- ======================== Modal 1: ตัวเลือกเมื่อกดปุ่ม "+ เพิ่ม" ======================== -->
+<div class="modal-backdrop" id="modalQuickAdd" onclick="if(event.target===this) closeModal('modalQuickAdd')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>เลือกรายการที่ต้องการบันทึก</h3>
+      <button class="btn-close-modal" onclick="closeModal('modalQuickAdd')">✕ ปิด</button>
+    </div>
+    <div class="quick-menu-grid">
+      <button class="quick-btn primary-q" onclick="closeModal('modalQuickAdd'); showForm();">
+        <span class="q-ico">📑</span>
+        <span>เขียนใบลาใหม่</span>
+      </button>
+      <button class="quick-btn late-q" onclick="closeModal('modalQuickAdd'); openLateAddModal();">
+        <span class="q-ico">⏰</span>
+        <span>บันทึกมาสาย</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== Modal 2: ฟอร์มบันทึกมาสายแบบเร็ว ======================== -->
+<div class="modal-backdrop" id="modalLateAdd" onclick="if(event.target===this) closeModal('modalLateAdd')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>⏰ บันทึกการมาสาย</h3>
+      <button class="btn-close-modal" onclick="closeModal('modalLateAdd')">✕ ปิด</button>
+    </div>
+    <div class="form-group">
+      <label>วันที่มาสาย</label>
+      <input type="date" id="lateDateInput">
+    </div>
+    <div class="form-group">
+      <label>เวลาที่สแกนบัตร / หมายเหตุสั้นๆ</label>
+      <input type="text" id="lateNoteInput" placeholder="เช่น 08:38 น. รถติด">
+    </div>
+    <button class="btn-success" style="width:100%; padding:12px; font-size:16px;" id="btnSaveLate" onclick="submitLateRecord()">💾 บันทึกมาสาย</button>
+  </div>
+</div>
+
+<!-- ======================== Modal 3: ประวัติการมาสายในรอบ 23 - 22 ======================== -->
+<div class="modal-backdrop" id="modalLateHistory" onclick="if(event.target===this) closeModal('modalLateHistory')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="lateHistoryTitle">ประวัติมาสาย (รอบ 23 - 22)</h3>
+      <button class="btn-close-modal" onclick="closeModal('modalLateHistory')">✕ ปิด</button>
+    </div>
+    <div id="lateHistoryList"></div>
+    <button class="btn-success" style="width:100%; margin-top:10px; padding:11px;" onclick="closeModal('modalLateHistory'); openLateAddModal();">+ บันทึกมาสายเพิ่ม</button>
+  </div>
+</div>
+
+<script>
+  const thaiMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+  let activeTab = 'leave';
+
+  let rawLeaveRecords = [];
+  let filteredLeaveRecords = [];
+  let rawLateRecords = [];
+  let currentPage = 1;
+  const pageSize = 10;
+
+  let workRecords = [], workCurrentPage = 1, workTotalPages = 1;
+  let poaRecords = [], poaCurrentPage = 1, poaTotalPages = 1;
+
+  window.onload = function() {
+    document.getElementById('startDate').addEventListener('change', calculateDays);
+    document.getElementById('endDate').addEventListener('change', calculateDays);
+    window.addEventListener('resize', scaleAllPreviews);
+    
+    google.script.run
+      .withSuccessHandler(function(imgs) {
+        if (imgs) {
+          if (imgs.leave) document.getElementById('formBgImg').src = imgs.leave;
+          if (imgs.workCert) document.getElementById('bgWorkCert').src = imgs.workCert;
+          if (imgs.poa) document.getElementById('bgPoa').src = imgs.poa;
+        }
+      })
+      .getBackgroundImages();
+
+    loadData();
+  };
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // ==================== ขยายดูแบบฟอร์มเต็มจอ เลื่อนซ้ายขวาบนล่างได้ ====================
+  function openZoomModal(templateId) {
+    const srcEl = document.getElementById(templateId);
+    if (!srcEl) return;
+    const holder = document.getElementById('zoomContentHolder');
+    holder.innerHTML = '';
+
+    const clone = srcEl.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.transform = 'none';
+    clone.style.margin = '0';
+    holder.appendChild(clone);
+
+    document.getElementById('zoomOverlay').classList.add('open');
+    document.getElementById('zoomScrollArea').scrollTo(0, 0);
+  }
+
+  function closeZoomModal() {
+    document.getElementById('zoomOverlay').classList.remove('open');
+    document.getElementById('zoomContentHolder').innerHTML = '';
+  }
+
+  // ==================== Bottom Navigation Control ====================
+  function setBottomNavMode(mode, hasRecordId) {
+    if (mode === 'form') {
+      document.getElementById('navModeList').style.display = 'none';
+      document.getElementById('navModeForm').style.display = 'flex';
+      document.getElementById('navFormDeleteBtn').style.display = hasRecordId ? 'flex' : 'none';
+    } else {
+      document.getElementById('navModeForm').style.display = 'none';
+      document.getElementById('navModeList').style.display = 'flex';
+    }
+  }
+
+  function triggerFormSave() {
+    if (activeTab === 'leave') saveData();
+    else if (activeTab === 'workCert') saveWorkCert();
+    else if (activeTab === 'poa') savePoa();
+  }
+
+  function triggerFormImage() {
+    if (activeTab === 'leave') { previewForm(false); saveAsImage('a5-template-1', 'ใบลา'); }
+    else if (activeTab === 'workCert') { previewWorkCert(false); saveAsImage('a5-template-work', 'ใบรับรองการทำงาน'); }
+    else if (activeTab === 'poa') { previewPoa(false); saveAsImage('a5-template-poa', 'หนังสือมอบอำนาจ'); }
+  }
+
+  function triggerFormDelete() {
+    if (activeTab === 'leave') deleteRecord();
+    else if (activeTab === 'workCert') deleteWorkCert();
+    else if (activeTab === 'poa') deletePoa();
+  }
+
+  function triggerFormBack() {
+    if (activeTab === 'leave') showView('list');
+    else if (activeTab === 'workCert') showWorkView('list');
+    else if (activeTab === 'poa') showPoaView('list');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleAddButton() {
+    if (activeTab === 'leave') {
+      openModal('modalQuickAdd');
+    } else if (activeTab === 'workCert') {
+      showWorkForm();
+    } else if (activeTab === 'poa') {
+      showPoaForm();
+    }
+  }
+
+  function switchAppTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('#navModeList .nav-item').forEach(b => b.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + tab);
+    if (navEl) navEl.classList.add('active');
+
+    document.getElementById('tab-leave').style.display = 'none';
+    document.getElementById('tab-workCert').style.display = 'none';
+    document.getElementById('tab-poa').style.display = 'none';
+    hideAllPreviews();
+
+    if (tab === 'leave') {
+      document.getElementById('tab-leave').style.display = 'block';
+      showView('list');
+    } else if (tab === 'workCert') {
+      document.getElementById('tab-workCert').style.display = 'block';
+      showWorkView('list');
+    } else if (tab === 'poa') {
+      document.getElementById('tab-poa').style.display = 'block';
+      showPoaView('list');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideAllPreviews() {
+    document.getElementById('print-section').style.display = 'none';
+    document.getElementById('print-work').style.display = 'none';
+    document.getElementById('print-poa').style.display = 'none';
+  }
+
+  function scalePreview(scalerId, templateId, origWidth, origHeight) {
+    const scaler = document.getElementById(scalerId);
+    const tpl = document.getElementById(templateId);
+    if (!scaler || !tpl) return;
+    const availWidth = Math.min(window.innerWidth - 20, 860);
+    if (availWidth < origWidth) {
+      const ratio = availWidth / origWidth;
+      scaler.style.width = availWidth + 'px';
+      scaler.style.height = (origHeight * ratio) + 'px';
+      tpl.style.transform = `scale(${ratio})`;
+    } else {
+      scaler.style.width = origWidth + 'px';
+      scaler.style.height = origHeight + 'px';
+      tpl.style.transform = 'none';
+    }
+  }
+
+  function scaleAllPreviews() {
+    scalePreview('scaler-leave', 'a5-template-1', 794, 560);
+    scalePreview('scaler-work', 'a5-template-work', 794, 560);
+    scalePreview('scaler-poa', 'a5-template-poa', 794, 548);
+  }
+
+  function getTodayString() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function parseDateObj(dateStr) {
+    if (!dateStr) return null;
+    const clean = String(dateStr).split(' ')[0].trim();
+    if (clean.includes('-')) {
+      const p = clean.split('-');
+      let y = parseInt(p[0], 10);
+      if (y > 2400) y -= 543;
+      return new Date(y, parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+    if (clean.includes('/')) {
+      const p = clean.split('/');
+      let y = parseInt(p[2], 10);
+      if (y > 2400) y -= 543;
+      return new Date(y, parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+    }
+    const d = new Date(clean);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function getCycleInfo(dateObj) {
+    if (!dateObj) return null;
+    let m = dateObj.getMonth();
+    let y = dateObj.getFullYear();
+    if (dateObj.getDate() >= 23) {
+      m += 1;
+      if (m > 11) { m = 0; y += 1; }
+    }
+    return { monthIndex: m, yearAD: y, yearBE: y + 543, key: `${y}-${String(m + 1).padStart(2, '0')}` };
+  }
+
+  function formatDateToThai(dateString) { 
+    const d = parseDateObj(dateString);
+    if (!d) return ""; 
+    return `${d.getDate()} ${thaiMonths[d.getMonth()]} ${d.getFullYear() + 543}`; 
+  }
+
+  function formatDateToThaiShort(dateString) { 
+    const d = parseDateObj(dateString);
+    if (!d) return dateString || ""; 
+    return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear() + 543}`; 
+  }
+
+  function formatTimeHHmm(timeStr) {
+    if (!timeStr) return "";
+    timeStr = timeStr.trim().replace('.', ':');
+    const parts = timeStr.split(':');
+    if (parts.length >= 2) {
+      return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
+    }
+    return timeStr;
+  }
+
+  // ==================== 1. ระบบใบลา & บันทึกมาสาย ====================
+  function loadData() {
+    document.getElementById('leave-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        rawLeaveRecords = res.records || [];
+        rawLateRecords = res.lateRecords || [];
+        populateCycleDropdown();
+        updateQuotaAndLateSummary();
+        applyFilterAndRender();
+      })
+      .withFailureHandler(function(error) {
+        document.getElementById('leave-card-list').innerHTML = `<div style="text-align:center; padding:20px; color:red;">เกิดข้อผิดพลาด: ${error.message}</div>`;
+      })
+      .getLeaveAndLateData();
+  }
+
+  function populateCycleDropdown() {
+    const sel = document.getElementById('subCycleDropdown');
+    const todayCycle = getCycleInfo(new Date());
+    const curYear = todayCycle.yearAD;
+    sel.innerHTML = '';
+
+    for (let m = 0; m < 12; m++) {
+      const key = `${curYear}-${String(m + 1).padStart(2, '0')}`;
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.text = thaiMonths[m];
+      if (key === todayCycle.key) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
+  function updateQuotaAndLateSummary() {
+    const todayCycle = getCycleInfo(new Date());
+    const targetYearAD = todayCycle.yearAD;
+
+    let usedSick = 0;
+    let usedPersonal = 0;
+
+    rawLeaveRecords.forEach(r => {
+      const dObj = parseDateObj(r.startDate || r.formDate);
+      const cInfo = getCycleInfo(dObj);
+      if (cInfo && cInfo.yearAD === targetYearAD) {
+        const days = parseFloat(r.totalDays) || 0;
+        if (r.leaveType === 'ลาป่วย') usedSick += days;
+        if (r.leaveType === 'ลากิจ') usedPersonal += days;
+      }
+    });
+
+    document.getElementById('valSickRemain').innerText = `${Math.max(0, 15 - usedSick)}วัน`;
+    document.getElementById('valPersonalRemain').innerText = `${Math.max(0, 15 - usedPersonal)}วัน`;
+
+    const currentCycleLates = rawLateRecords.filter(l => {
+      const cInfo = getCycleInfo(parseDateObj(l.lateDate));
+      return cInfo && cInfo.key === todayCycle.key;
+    });
+
+    const lateCount = currentCycleLates.length;
+    const cardLate = document.getElementById('cardLateBox');
+    document.getElementById('valLateCount').innerText = `${lateCount}/2`;
+
+    cardLate.classList.remove('warn', 'danger');
+    if (lateCount === 2) cardLate.classList.add('warn');
+    else if (lateCount > 2) cardLate.classList.add('danger');
+  }
+
+  function onMainFilterChange() {
+    const mode = document.getElementById('mainFilterDropdown').value;
+    document.getElementById('subCycleDropdown').style.display = (mode === 'cycle') ? 'block' : 'none';
+    document.getElementById('subTypeDropdown').style.display = (mode === 'type') ? 'block' : 'none';
+    currentPage = 1;
+    applyFilterAndRender();
+  }
+
+  function applyFilterAndRender() {
+    const mode = document.getElementById('mainFilterDropdown').value;
+    let list = [...rawLeaveRecords];
+
+    if (mode === 'cycle') {
+      const selectedKey = document.getElementById('subCycleDropdown').value;
+      list = list.filter(r => {
+        const cInfo = getCycleInfo(parseDateObj(r.startDate || r.formDate));
+        return cInfo && cInfo.key === selectedKey;
+      });
+    } else if (mode === 'type') {
+      const selectedType = document.getElementById('subTypeDropdown').value;
+      if (selectedType !== 'ALL') {
+        list = list.filter(r => r.leaveType === selectedType);
+      }
+    }
+
+    if (mode === 'days') {
+      list.sort((a, b) => (parseFloat(b.totalDays) || 0) - (parseFloat(a.totalDays) || 0));
+    } else {
+      list.sort((a, b) => {
+        const tA = parseDateObj(a.formDate)?.getTime() || 0;
+        const tB = parseDateObj(b.formDate)?.getTime() || 0;
+        if (tB !== tA) return tB - tA;
+        return b.id - a.id;
+      });
+    }
+
+    filteredLeaveRecords = list;
+    renderLeaveCards();
+  }
+
+  function renderLeaveCards() {
+    const container = document.getElementById('leave-card-list');
+    container.innerHTML = '';
+
+    const totalPages = Math.ceil(filteredLeaveRecords.length / pageSize) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * pageSize;
+    const pageItems = filteredLeaveRecords.slice(startIdx, startIdx + pageSize);
+
+    if (pageItems.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">ไม่พบข้อมูลรายการลา</div>';
+    } else {
+      pageItems.forEach(row => {
+        const days = parseFloat(row.totalDays) || 0;
+        const startShort = formatDateToThaiShort(row.startDate);
+        const endShort = formatDateToThaiShort(row.endDate);
+        const recordedShort = formatDateToThaiShort(row.formDate);
+
+        let dateSummaryText = '';
+        if (days <= 1 && startShort === endShort) {
+          dateSummaryText = `วันที่ ${startShort} รวม ${row.totalDays} วัน`;
+        } else {
+          dateSummaryText = `ตั้งแต่ ${startShort} - ${endShort} รวม ${row.totalDays} วัน`;
+        }
+
+        let typeClass = 'type-other';
+        if (row.leaveType === 'ลาป่วย') typeClass = 'type-sick';
+        else if (row.leaveType === 'ลากิจ') typeClass = 'type-personal';
+
+        const card = document.createElement('div');
+        card.className = `doc-card ${typeClass}`;
+        card.onclick = () => editRecord(row);
+        card.innerHTML = `
+          <div class="dc-header">
+            <span class="dc-title-left">${recordedShort}</span>
+            <span class="dc-pill">${row.leaveType}</span>
+          </div>
+          <div class="dc-body">
+            <div class="dc-reason">${row.reason || '-'}</div>
+            <div class="dc-date-row">${dateSummaryText}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('pageInfo').innerText = `หน้า ${currentPage} / ${totalPages}`;
+    document.getElementById('btnPrev').disabled = currentPage <= 1;
+    document.getElementById('btnNext').disabled = currentPage >= totalPages;
+  }
+
+  function changePage(direction) {
+    currentPage += direction;
+    renderLeaveCards();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ==================== ฟังก์ชันบันทึกและดูประวัติมาสาย ====================
+  function openLateAddModal() {
+    document.getElementById('lateDateInput').value = getTodayString();
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('lateNoteInput').value = `${hh}:${mm} น.`;
+    openModal('modalLateAdd');
+  }
+
+  function submitLateRecord() {
+    const dVal = document.getElementById('lateDateInput').value;
+    if (!dVal) { alert('กรุณาระบุวันที่มาสาย'); return; }
+    const btn = document.getElementById('btnSaveLate');
+    btn.innerText = 'กำลังบันทึก...'; btn.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function() {
+        btn.innerText = '💾 บันทึกมาสาย'; btn.disabled = false;
+        closeModal('modalLateAdd');
+        loadData();
+      })
+      .withFailureHandler(function(err) {
+        alert('บันทึกไม่สำเร็จ: ' + err.message);
+        btn.innerText = '💾 บันทึกมาสาย'; btn.disabled = false;
+      })
+      .saveLateRecord({
+        lateDate: dVal,
+        note: document.getElementById('lateNoteInput').value.trim()
+      });
+  }
+
+  function openLateHistoryModal() {
+    const todayCycle = getCycleInfo(new Date());
+    document.getElementById('lateHistoryTitle').innerText = `⏰ ประวัติมาสาย (${thaiMonths[todayCycle.monthIndex]})`;
+    const listEl = document.getElementById('lateHistoryList');
+    listEl.innerHTML = '';
+
+    const cycleLates = rawLateRecords.filter(l => {
+      const cInfo = getCycleInfo(parseDateObj(l.lateDate));
+      return cInfo && cInfo.key === todayCycle.key;
+    });
+
+    if (cycleLates.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">รอบเดือนนี้ยังไม่เคยมาสาย 🎉</div>';
+    } else {
+      cycleLates.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'late-item';
+        div.innerHTML = `
+          <div>
+            <strong>ครั้งที่ ${cycleLates.length - idx}:</strong> ${formatDateToThai(item.lateDate)}
+            <div style="font-size:13px; color:#64748b;">${item.note || 'ไม่มีหมายเหตุ'}</div>
+          </div>
+          <button class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="removeLateItem(${item.id})">ลบ</button>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+    openModal('modalLateHistory');
+  }
+
+  function removeLateItem(id) {
+    if (!confirm('ต้องการลบประวัติมาสายรายการนี้ใช่หรือไม่?')) return;
+    google.script.run
+      .withSuccessHandler(function() {
+        closeModal('modalLateHistory');
+        loadData();
+      })
+      .deleteLateRecord(id);
+  }
+
+  // ==================== ฟอร์มใบลา ====================
+  function showView(view) {
+    if (view === 'list') {
+      document.getElementById('view-list').style.display = 'block'; 
+      document.getElementById('quotaBoxArea').style.display = 'block';
+      document.getElementById('view-form').style.display = 'none'; 
+      document.getElementById('print-section').style.display = 'none'; 
+      setBottomNavMode('list');
+      loadData(); 
+    } else {
+      document.getElementById('view-list').style.display = 'none'; 
+      document.getElementById('quotaBoxArea').style.display = 'none';
+      document.getElementById('view-form').style.display = 'block'; 
+      setBottomNavMode('form', !!document.getElementById('recordId').value);
+    }
+  }
+
+  function showForm() {
+    document.getElementById('recordId').value = ''; 
+    document.getElementById('formDate').value = getTodayString(); 
+    document.getElementById('leaveType').value = 'ลาป่วย'; 
+    document.getElementById('reason').value = ''; 
+    document.getElementById('startDate').value = getTodayString(); 
+    document.getElementById('endDate').value = getTodayString(); 
+    document.getElementById('totalDays').value = '1'; 
+    showView('form');
+    previewForm(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  
+  function editRecord(row) {
+    document.getElementById('recordId').value = row.id; 
+    
+    var fd = row.formDate ? row.formDate.split(' ')[0] : '';
+    if(fd && fd.includes('/')) { let parts = fd.split('/'); fd = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`; }
+    document.getElementById('formDate').value = fd || getTodayString();
+    
+    document.getElementById('leaveType').value = row.leaveType; 
+    document.getElementById('reason').value = row.reason; 
+    
+    var sd = row.startDate ? row.startDate.split(' ')[0] : '';
+    var ed = row.endDate ? row.endDate.split(' ')[0] : '';
+    if(sd && sd.includes('/')) { let parts = sd.split('/'); sd = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`; }
+    if(ed && ed.includes('/')) { let parts = ed.split('/'); ed = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`; }
+    
+    document.getElementById('startDate').value = sd; 
+    document.getElementById('endDate').value = ed; 
+    document.getElementById('totalDays').value = row.totalDays;
+    showView('form');
+    previewForm(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  
+  function calculateDays() {
+    const startInput = document.getElementById('startDate').value; 
+    const endInput = document.getElementById('endDate').value;
+    if(startInput && endInput) {
+      const startDate = new Date(startInput); 
+      const endDate = new Date(endInput);
+      if (endDate >= startDate) {
+        const diffTime = Math.abs(endDate - startDate); 
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        document.getElementById('totalDays').value = diffDays === 0 ? 1 : diffDays + 1;
+      }
+    }
+  }
+  
+  function saveData() {
+    const formDateInput = document.getElementById('formDate').value;
+    if(!formDateInput) { alert("กรุณาระบุวันที่เขียนใบลา"); return; }
+    
+    const btn = document.getElementById('navFormSaveBtn');
+    btn.querySelector('span').innerText = "กำลังบันทึก";
+    btn.disabled = true;
+
+    const data = { 
+      id: document.getElementById('recordId').value, 
+      formDate: formDateInput, 
+      leaveType: document.getElementById('leaveType').value, 
+      reason: document.getElementById('reason').value, 
+      startDate: document.getElementById('startDate').value, 
+      endDate: document.getElementById('endDate').value, 
+      totalDays: document.getElementById('totalDays').value 
+    };
+    google.script.run
+      .withSuccessHandler(function() {
+        alert("บันทึกข้อมูลเรียบร้อย");
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+        previewForm(true);
+      })
+      .withFailureHandler(function(error) {
+        alert("บันทึกไม่สำเร็จ: " + error.message);
+        btn.querySelector('span').innerText = "บันทึก";
+        btn.disabled = false;
+      })
+      .saveLeaveRecord(data);
+  }
+
+  function deleteRecord() {
+    const id = document.getElementById('recordId').value;
+    if (!id) return;
+    if (confirm("คุณต้องการลบบันทึกรายการนี้ใช่หรือไม่?")) {
+      const btn = document.getElementById('navFormDeleteBtn');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function() { alert("ลบข้อมูลเรียบร้อย"); btn.disabled = false; showView('list'); })
+        .withFailureHandler(function(error) { alert("ลบไม่สำเร็จ: " + error.message); btn.disabled = false; })
+        .deleteLeaveRecord(id);
+    }
+  }
+
+  function previewForm(shouldScroll = true) {
+    const formDateVal = document.getElementById('formDate').value;
+    let d = formDateVal ? new Date(formDateVal) : new Date();
+    
+    document.getElementById('p1-dd').innerText = d.getDate(); 
+    document.getElementById('p1-mm').innerText = thaiMonths[d.getMonth()]; 
+    document.getElementById('p1-yy').innerText = d.getFullYear() + 543;
+    document.getElementById('p1-sign-date').innerText = `${d.getDate()} ${thaiMonths[d.getMonth()]} ${d.getFullYear() + 543}`;
+    
+    document.getElementById('p1-start').innerText = formatDateToThai(document.getElementById('startDate').value); 
+    document.getElementById('p1-end').innerText = formatDateToThai(document.getElementById('endDate').value); 
+    document.getElementById('p1-total').innerText = document.getElementById('totalDays').value;
+    
+    document.getElementById('p1-chk-sick').innerText = ""; 
+    document.getElementById('p1-chk-personal').innerText = ""; 
+    document.getElementById('p1-chk-other').innerText = ""; 
+    document.getElementById('p1-txt-sick').innerText = ""; 
+    document.getElementById('p1-txt-personal').innerText = ""; 
+    document.getElementById('p1-txt-other').innerText = "";
+
+    const lType = document.getElementById('leaveType').value; 
+    const reasonTxt = document.getElementById('reason').value;
+    if (lType === 'ลาป่วย') { 
+      document.getElementById('p1-chk-sick').innerText = "✔"; 
+      document.getElementById('p1-txt-sick').innerText = reasonTxt; 
+    } else if (lType === 'ลากิจ') { 
+      document.getElementById('p1-chk-personal').innerText = "✔"; 
+      document.getElementById('p1-txt-personal').innerText = reasonTxt; 
+    } else { 
+      document.getElementById('p1-chk-other').innerText = "✔"; 
+      document.getElementById('p1-txt-other').innerText = reasonTxt; 
+    }
+    
+    hideAllPreviews();
+    document.getElementById('print-section').style.display = 'block'; 
+    scaleAllPreviews();
+    if (shouldScroll) document.getElementById('print-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ==================== 2. ฟังก์ชันใบรับรองการทำงาน (Card View) ====================
+  function loadWorkCertData() {
+    document.getElementById('work-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
+    google.script.run.withSuccessHandler(function(res) {
+      workRecords = res.records || [];
+      workTotalPages = res.totalPages || 1;
+      renderWorkCards();
+    }).getWorkCertRecords(workCurrentPage);
+  }
+
+  function renderWorkCards() {
+    const container = document.getElementById('work-card-list');
+    container.innerHTML = '';
+
+    if (workRecords.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">ยังไม่มีข้อมูลในระบบ</div>';
+    } else {
+      const reasonMap = {
+        '1': { label: 'นอกสถานที่', full: 'ปฏิบัติงานนอกสถานที่' },
+        '2': { label: 'ติดภารกิจต่อเนื่อง', full: 'ติดภารกิจในหน่วยงานต่อเนื่อง' },
+        '3': { label: 'อื่นๆ', full: 'อื่นๆ' }
+      };
+
+      workRecords.forEach(r => {
+        const rInfo = reasonMap[r.reasonType] || reasonMap['1'];
+        const workDateShort = formatDateToThaiShort(r.workDate);
+        const detailText = r.reasonDetail ? ` : ${r.reasonDetail}` : '';
+
+        const card = document.createElement('div');
+        card.className = 'doc-card type-work';
+        card.onclick = () => editWork(r);
+        card.innerHTML = `
+          <div class="dc-header">
+            <span class="dc-title-left">วันที่ ${workDateShort}</span>
+            <span class="dc-pill">${rInfo.label}</span>
+          </div>
+          <div class="dc-body">
+            <div class="dc-reason">
+              <span class="dc-sub-label">ไม่ได้สแกนบัตรเนื่องจาก</span> ${rInfo.full}${detailText}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('workPageInfo').innerText = `หน้า ${workCurrentPage} / ${workTotalPages}`;
+    document.getElementById('btnWorkPrev').disabled = workCurrentPage <= 1;
+    document.getElementById('btnWorkNext').disabled = workCurrentPage >= workTotalPages;
+  }
+
+  function changeWorkPage(dir) { workCurrentPage += dir; loadWorkCertData(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showWorkView(v) {
+    document.getElementById('view-work-list').style.display = v === 'list' ? 'block' : 'none';
+    document.getElementById('view-work-form').style.display = v === 'form' ? 'block' : 'none';
+    if(v === 'list') {
+      setBottomNavMode('list');
+      hideAllPreviews();
+      loadWorkCertData();
+    } else {
+      setBottomNavMode('form', !!document.getElementById('workRecordId').value);
+    }
+  }
+  function showWorkForm() {
+    document.getElementById('workRecordId').value = '';
+    document.getElementById('workDate').value = getTodayString();
+    document.getElementById('workMonth').value = thaiMonths[new Date().getMonth()];
+    document.getElementById('workStartTime').value = '08:30';
+    document.getElementById('workEndTime').value = '17:30';
+    document.getElementById('workReasonType').value = '1';
+    document.getElementById('workReasonDetail').value = '';
+    document.getElementById('workProvince').value = '';
+    toggleWorkFields();
+    showWorkView('form');
+    previewWorkCert(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleWorkFields() {
+    const t = document.getElementById('workReasonType').value;
+    document.getElementById('grpWorkProvince').style.display = t === '1' ? 'block' : 'none';
+  }
+  function editWork(r) {
+    document.getElementById('workRecordId').value = r.id;
+    document.getElementById('workDate').value = r.workDate;
+    document.getElementById('workMonth').value = r.monthName;
+    document.getElementById('workStartTime').value = formatTimeHHmm(r.startTime);
+    document.getElementById('workEndTime').value = formatTimeHHmm(r.endTime);
+    document.getElementById('workReasonType').value = r.reasonType || '1';
+    document.getElementById('workReasonDetail').value = r.reasonDetail;
+    document.getElementById('workProvince').value = r.province;
+    toggleWorkFields();
+    showWorkView('form');
+    previewWorkCert(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function saveWorkCert() {
+    const btn = document.getElementById('navFormSaveBtn');
+    btn.querySelector('span').innerText = "กำลังบันทึก";
+    btn.disabled = true;
+    const data = {
+      id: document.getElementById('workRecordId').value,
+      workDate: document.getElementById('workDate').value,
+      monthName: document.getElementById('workMonth').value,
+      startTime: formatTimeHHmm(document.getElementById('workStartTime').value),
+      endTime: formatTimeHHmm(document.getElementById('workEndTime').value),
+      reasonType: document.getElementById('workReasonType').value,
+      reasonDetail: document.getElementById('workReasonDetail').value,
+      province: document.getElementById('workProvince').value
+    };
+    google.script.run.withSuccessHandler(function() {
+      alert("บันทึกสำเร็จ");
+      btn.querySelector('span').innerText = "บันทึก";
+      btn.disabled = false;
+      previewWorkCert(true);
+    }).saveWorkCertRecord(data);
+  }
+  function deleteWorkCert() {
+    const id = document.getElementById('workRecordId').value;
+    if(id && confirm("ยืนยันการลบรายการนี้?")) {
+      google.script.run.withSuccessHandler(function() {
+        alert("ลบเรียบร้อย"); showWorkView('list');
+      }).deleteWorkCertRecord(id);
+    }
+  }
+  function previewWorkCert(shouldScroll = true) {
+    const dVal = document.getElementById('workDate').value;
+    let dDay = "";
+    if (dVal) { const d = new Date(dVal); dDay = d.getDate(); }
+    document.getElementById('pw-workdate').innerText = dDay;
+    document.getElementById('pw-month').innerText = document.getElementById('workMonth').value;
+    document.getElementById('pw-starttime').innerText = formatTimeHHmm(document.getElementById('workStartTime').value);
+    document.getElementById('pw-endtime').innerText = formatTimeHHmm(document.getElementById('workEndTime').value);
+
+    document.getElementById('pw-chk-1').innerText = ""; document.getElementById('pw-txt-1').innerText = ""; document.getElementById('pw-prov-1').innerText = "";
+    document.getElementById('pw-chk-2').innerText = ""; document.getElementById('pw-txt-2').innerText = "";
+    document.getElementById('pw-chk-3').innerText = ""; document.getElementById('pw-txt-3').innerText = "";
+
+    const t = document.getElementById('workReasonType').value, det = document.getElementById('workReasonDetail').value, prov = document.getElementById('workProvince').value;
+    if(t === '1') { document.getElementById('pw-chk-1').innerText = "✔"; document.getElementById('pw-txt-1').innerText = det; document.getElementById('pw-prov-1').innerText = prov; }
+    else if(t === '2') { document.getElementById('pw-chk-2').innerText = "✔"; document.getElementById('pw-txt-2').innerText = det; }
+    else { document.getElementById('pw-chk-3').innerText = "✔"; document.getElementById('pw-txt-3').innerText = det; }
+
+    hideAllPreviews();
+    document.getElementById('print-work').style.display = 'block';
+    scaleAllPreviews();
+    if (shouldScroll) document.getElementById('print-work').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ==================== 3. ฟังก์ชันหนังสือมอบอำนาจ (Card View) ====================
+  function loadPoaData() {
+    document.getElementById('poa-card-list').innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">กำลังโหลดข้อมูล...</div>';
+    google.script.run.withSuccessHandler(function(res) {
+      poaRecords = res.records || [];
+      poaTotalPages = res.totalPages || 1;
+      renderPoaCards();
+    }).getPoaRecords(poaCurrentPage);
+  }
+
+  function renderPoaCards() {
+    const container = document.getElementById('poa-card-list');
+    container.innerHTML = '';
+
+    if (poaRecords.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">ยังไม่มีข้อมูลในระบบ</div>';
+    } else {
+      poaRecords.forEach(r => {
+        const docDateShort = formatDateToThaiShort(r.docDate);
+
+        const card = document.createElement('div');
+        card.className = 'doc-card type-poa';
+        card.onclick = () => editPoa(r);
+        card.innerHTML = `
+          <div class="dc-header">
+            <span class="dc-title-left">วันที่เขียนเอกสาร ${docDateShort}</span>
+            <span class="dc-pill">มอบอำนาจ</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('poaPageInfo').innerText = `หน้า ${poaCurrentPage} / ${poaTotalPages}`;
+    document.getElementById('btnPoaPrev').disabled = poaCurrentPage <= 1;
+    document.getElementById('btnPoaNext').disabled = poaCurrentPage >= poaTotalPages;
+  }
+
+  function changePoaPage(dir) { poaCurrentPage += dir; loadPoaData(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showPoaView(v) {
+    document.getElementById('view-poa-list').style.display = v === 'list' ? 'block' : 'none';
+    document.getElementById('view-poa-form').style.display = v === 'form' ? 'block' : 'none';
+    if(v === 'list') {
+      setBottomNavMode('list');
+      hideAllPreviews();
+      loadPoaData();
+    } else {
+      setBottomNavMode('form', !!document.getElementById('poaRecordId').value);
+    }
+  }
+  function showPoaForm() {
+    document.getElementById('poaRecordId').value = '';
+    document.getElementById('poaDocDate').value = getTodayString();
+    autoCalculatePoa();
+    showPoaView('form');
+    previewPoa(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function autoCalculatePoa() {
+    const dVal = document.getElementById('poaDocDate').value;
+    if(!dVal) return;
+    const docDate = new Date(dVal);
+    const birthDate = new Date(1979, 11, 3);
+    let age = docDate.getFullYear() - birthDate.getFullYear();
+    const m = docDate.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && docDate.getDate() < birthDate.getDate())) { age--; }
+    document.getElementById('poaAge').value = age;
+    document.getElementById('poaMonth').value = thaiMonths[docDate.getMonth()];
+  }
+  function editPoa(r) {
+    document.getElementById('poaRecordId').value = r.id;
+    document.getElementById('poaDocDate').value = r.docDate;
+    document.getElementById('poaAge').value = r.age;
+    document.getElementById('poaMonth').value = r.monthName;
+    showPoaView('form');
+    previewPoa(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function savePoa() {
+    const btn = document.getElementById('navFormSaveBtn');
+    btn.querySelector('span').innerText = "กำลังบันทึก";
+    btn.disabled = true;
+    const data = {
+      id: document.getElementById('poaRecordId').value,
+      docDate: document.getElementById('poaDocDate').value,
+      age: document.getElementById('poaAge').value,
+      monthName: document.getElementById('poaMonth').value
+    };
+    google.script.run.withSuccessHandler(function() {
+      alert("บันทึกสำเร็จ");
+      btn.querySelector('span').innerText = "บันทึก";
+      btn.disabled = false;
+      previewPoa(true);
+    }).savePoaRecord(data);
+  }
+  function deletePoa() {
+    const id = document.getElementById('poaRecordId').value;
+    if(id && confirm("ยืนยันการลบรายการนี้?")) {
+      google.script.run.withSuccessHandler(function() {
+        alert("ลบเรียบร้อย"); showPoaView('list');
+      }).deletePoaRecord(id);
+    }
+  }
+  function previewPoa(shouldScroll = true) {
+    const dVal = document.getElementById('poaDocDate').value || getTodayString();
+    const d = new Date(dVal);
+    document.getElementById('poa-dd').innerText = d.getDate();
+    document.getElementById('poa-mm').innerText = thaiMonths[d.getMonth()];
+    document.getElementById('poa-yy').innerText = d.getFullYear() + 543;
+    document.getElementById('poa-age').innerText = document.getElementById('poaAge').value;
+    document.getElementById('poa-purpose').innerText = `รับปัจจัยเกื้อหนุนเดือน ${document.getElementById('poaMonth').value}`;
+    document.getElementById('poa-signdate').innerText = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear() + 543}`;
+
+    hideAllPreviews();
+    document.getElementById('print-poa').style.display = 'block';
+    scaleAllPreviews();
+    if (shouldScroll) document.getElementById('print-poa').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ==================== ฟังก์ชันเซฟรูปลง iPhone ====================
+  function saveAsImage(elementId, namePrefix) {
+    const el = document.getElementById(elementId);
+    const prevTransform = el.style.transform;
+    el.style.transform = 'none';
+
+    html2canvas(el, { useCORS: true, allowTaint: true, scale: 2 }).then(canvas => {
+      el.style.transform = prevTransform;
+      const fileName = `${namePrefix}_${getTodayString()}.png`;
+      
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], fileName, { type: 'image/png' });
+        
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: fileName,
+              text: 'บันทึกรูปลงเครื่อง'
+            });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }, 'image/png');
+    });
+  }
+</script>
+</body>
+</html>
